@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sales dashboard · Maple &amp; Pine Home Goods (sample data)</title>
+<meta name="description" content="Three messy store spreadsheets, cleaned into one dataset and one sales dashboard. Sample data.">
+<style>
+:root{
+  color-scheme:dark;
+  --bg:#0f1114; --surface-1:#191919; --surface-2:#222326; --line:#2e3034;
+  --text-primary:#efefef; --text-secondary:#9c9c9c; --text-muted:#76787c;
+  --s-Mississauga:#338ced; --s-Oakville:#e76624; --s-Brampton:#00a888;
+  --bar:#338ced; --bar-soft:#1b64be; --accent:#338ced;
+  --good:#0aac23; --crit:#eb6263;
+  --r:14px;
+  font:15px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,Inter,sans-serif;
+}
+:root[data-theme="light"]{
+  color-scheme:light;
+  --bg:#f4f5f7; --surface-1:#ffffff; --surface-2:#f2f3f5; --line:#e3e5e8;
+  --text-primary:#191919; --text-secondary:#5d5f63; --text-muted:#85878b;
+  --s-Mississauga:#257de0; --s-Oakville:#f47230; --s-Brampton:#00b894;
+  --bar:#257de0; --bar-soft:#9dc8f7; --accent:#257de0;
+  --good:#006c10; --crit:#dc3c3d;
+}
+*{box-sizing:border-box} body{margin:0;background:var(--bg);color:var(--text-primary)}
+a{color:var(--accent)}
+.wrap{max-width:1240px;margin:0 auto;padding:28px 22px 60px}
+header{display:flex;flex-wrap:wrap;gap:14px 24px;align-items:flex-end;justify-content:space-between;margin-bottom:22px}
+h1{font-size:28px;letter-spacing:-.02em;margin:0 0 4px;font-weight:650}
+.sub{color:var(--text-secondary);margin:0}
+.tag{display:inline-block;font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--text-secondary);border:1px solid var(--line);border-radius:999px;padding:3px 10px;margin-left:8px;vertical-align:middle}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+button,select{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-1);border:1px solid var(--line);border-radius:999px;padding:7px 14px;cursor:pointer}
+button[aria-pressed="true"]{background:var(--text-primary);color:var(--surface-1);border-color:var(--text-primary)}
+button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.dot{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:7px;vertical-align:0}
+.grid{display:grid;gap:16px;grid-template-columns:repeat(12,1fr)}
+.card{background:var(--surface-1);border:1px solid var(--line);border-radius:var(--r);padding:18px 20px;min-width:0}
+.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c7{grid-column:span 7}.c8{grid-column:span 8}.c12{grid-column:span 12}
+@media(max-width:980px){.c3{grid-column:span 6}.c4,.c5,.c7,.c8{grid-column:span 12}}
+@media(max-width:560px){.c3{grid-column:span 6}.k-v{font-size:24px}.card{padding:15px 16px}}
+.k-l{color:var(--text-secondary);font-size:13px;margin:0 0 6px}
+.k-v{font-size:30px;font-weight:650;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.k-n{color:var(--text-muted);font-size:13px;margin-top:4px}
+h2{font-size:15px;font-weight:600;margin:0 0 2px}
+.h2s{color:var(--text-secondary);font-size:13px;margin:0 0 12px}
+.ch{position:relative}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.ax text{fill:var(--text-muted);font-size:11px}
+.ax line{stroke:var(--line)}
+.lab{fill:var(--text-primary);font-size:12px}
+.lab2{fill:var(--text-secondary);font-size:12px}
+.tip{position:absolute;pointer-events:none;background:var(--surface-2);border:1px solid var(--line);border-radius:10px;padding:8px 11px;font-size:13px;box-shadow:0 8px 24px rgba(0,0,0,.25);opacity:0;transition:opacity .12s;white-space:nowrap;z-index:2}
+.tip b{font-variant-numeric:tabular-nums}
+.legend{display:flex;gap:16px;flex-wrap:wrap;color:var(--text-secondary);font-size:13px;margin-top:8px}
+.clean-row{display:grid;grid-template-columns:1fr auto;gap:6px 16px;font-size:14px;padding:9px 0;border-top:1px solid var(--line)}
+.clean-row:first-of-type{border-top:0}
+.clean-row b{font-variant-numeric:tabular-nums;text-align:right}
+.ren{font-size:13px;color:var(--text-secondary);margin-top:12px;line-height:1.9}
+.ren code{font:12px ui-monospace,Menlo,Consolas,monospace;background:var(--surface-2);border:1px solid var(--line);border-radius:6px;padding:1px 6px;color:var(--text-primary)}
+.flow{display:flex;align-items:center;gap:10px;flex-wrap:wrap;font-size:13px;color:var(--text-secondary);margin:0 0 4px}
+.flow span{background:var(--surface-2);border:1px solid var(--line);border-radius:8px;padding:5px 10px;color:var(--text-primary)}
+table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
+th:first-child,td:first-child{text-align:left}
+th{color:var(--text-secondary);font-weight:600}
+footer{margin-top:28px;color:var(--text-muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.sr{position:absolute;left:-9999px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div>
+    <h1>Maple &amp; Pine Home Goods <span class="tag">Sample data</span></h1>
+    <p class="sub">Sales 2025 · three stores, three spreadsheets, one clean dataset</p>
+  </div>
+  <div class="tools">
+    <div class="chips" role="group" aria-label="Store" id="stores"></div>
+    <label class="sr" for="cat">Category</label>
+    <select id="cat"><option value="">All categories</option></select>
+    <button id="tbl" aria-pressed="false">Table</button>
+    <button id="theme" aria-label="Switch light or dark">Light</button>
+  </div>
+</header>
+
+<div class="grid">
+  <div class="card c3"><p class="k-l">Net revenue</p><div class="k-v" id="k-rev">–</div><div class="k-n" id="k-rev-n"></div></div>
+  <div class="card c3"><p class="k-l">Orders</p><div class="k-v" id="k-ord">–</div><div class="k-n" id="k-ord-n"></div></div>
+  <div class="card c3"><p class="k-l">Average order</p><div class="k-v" id="k-aov">–</div><div class="k-n">net revenue ÷ orders</div></div>
+  <div class="card c3"><p class="k-l">Refunds</p><div class="k-v" id="k-ref">–</div><div class="k-n" id="k-ref-n"></div></div>
+
+  <div class="card c8"><h2>Monthly net revenue</h2><p class="h2s">By store, CAD. Hover for exact values.</p>
+    <div class="ch" id="line"></div></div>
+  <div class="card c4"><h2>What the cleaning fixed</h2><p class="h2s">Raw files → one tidy table</p>
+    <div class="flow"><span>3 files</span>→<span>Python clean</span>→<span>1 table</span></div>
+    <div id="clean"></div></div>
+
+  <div class="card c7"><h2>Top products</h2><p class="h2s">Net revenue for the current filter</p><div class="ch" id="prod"></div></div>
+  <div class="card c5"><h2>Revenue by day of week</h2><p class="h2s">Weekends carry the stores</p><div class="ch" id="dow"></div></div>
+
+  <div class="card c12" id="tablecard" hidden><h2>Monthly net revenue table</h2><p class="h2s">Same numbers as the chart above</p><div id="table" style="overflow-x:auto"></div></div>
+</div>
+
+<footer>
+  <span>All names and numbers are made up for this demo. Source and cleaning code: <a href="https://github.com/azametricsai/excel-to-dashboard">github.com/azametricsai/excel-to-dashboard</a></span>
+  <span>Built by <a href="https://azametricsai.com/?utm_source=github&amp;utm_medium=demo&amp;utm_campaign=excel-to-dashboard">Azametrics AI</a></span>
+</footer>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const NS='http://www.w3.org/2000/svg';
+const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const DOW=['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+const cad=(v,d=0)=>'$'+v.toLocaleString('en-CA',{minimumFractionDigits:d,maximumFractionDigits:d});
+const short=v=>Math.abs(v)>=1e6?'$'+(v/1e6).toFixed(2)+'M':Math.abs(v)>=1e3?'$'+Math.round(v/1e3)+'K':cad(v);
+const cssv=n=>getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+function el(tag,attrs={},parent){const e=document.createElementNS(NS,tag);for(const k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e}
+function niceMax(v){const p=10**Math.floor(Math.log10(v));const m=v/p;return (m<=1?1:m<=1.5?1.5:m<=2?2:m<=2.5?2.5:m<=3?3:m<=4?4:m<=5?5:m<=6?6:m<=8?8:10)*p}
+function tipFor(box){let t=box.querySelector('.tip');if(!t){t=document.createElement('div');t.className='tip';box.appendChild(t)}return t}
+function showTip(box,html,x,y){const t=tipFor(box);t.innerHTML=html;t.style.opacity=1;const w=t.offsetWidth,bw=box.clientWidth;t.style.left=Math.min(Math.max(0,x-w/2),bw-w)+'px';t.style.top=(y-t.offsetHeight-10)+'px'}
+function hideTip(box){const t=box.querySelector('.tip');if(t)t.style.opacity=0}
+
+let D, state={store:'',cat:''};
+
+fetch('data.json').then(r=>r.json()).then(d=>{D=d;init();render()});
+
+function init(){
+  const sc=$('#stores');
+  [['','All stores'],...D.stores.map(s=>[s,s])].forEach(([v,l])=>{
+    const b=document.createElement('button');b.dataset.v=v;b.setAttribute('aria-pressed',v===state.store);
+    b.innerHTML=(v?`<span class="dot" style="background:var(--s-${v})"></span>`:'')+l;
+    b.onclick=()=>{state.store=v;sc.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.v===v));render()};
+    sc.appendChild(b)});
+  D.categories.forEach(c=>{const o=document.createElement('option');o.value=c;o.textContent=c;$('#cat').appendChild(o)});
+  $('#cat').onchange=e=>{state.cat=e.target.value;render()};
+  $('#tbl').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#tablecard').hidden=!on};
+  const th=$('#theme');th.onclick=()=>{const l=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=l?'light':'dark';th.textContent=l?'Dark':'Light';render()};
+  let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
+  renderCleaning();
+}
+
+const pick=rows=>rows.filter(r=>(!state.store||r.store===state.store)&&(!state.cat||r.category===state.cat));
+const storesShown=()=>state.store?[state.store]:D.stores;
+
+function render(){
+  const cube=pick(D.cube);
+  const rev=cube.reduce((a,r)=>a+r.revenue,0);
+  const gross=cube.filter(r=>r.revenue>0).reduce((a,r)=>a+r.revenue,0);
+  const orders=D.orders.filter(r=>!state.store||r.store===state.store).reduce((a,r)=>a+r.orders,0);
+  $('#k-rev').textContent=short(rev);
+  $('#k-rev-n').textContent=state.cat?`${state.cat} only`:'after refunds';
+  $('#k-ord').textContent=orders.toLocaleString('en-CA');
+  $('#k-ord-n').textContent=state.cat?'all categories (orders mix them)':'unique receipts';
+  $('#k-aov').textContent=state.cat?'–':cad(rev/orders,2);
+  // refunds are lines with negative units; the cube nets them, so use the store totals when unfiltered
+  const ref=state.store||state.cat?null:D.totals.refunds;
+  $('#k-ref').textContent=ref==null?'–':short(ref);
+  $('#k-ref-n').textContent=ref==null?'shown for all stores, all categories':(ref/D.totals.gross_sales*100).toFixed(1)+'% of gross sales';
+  lineChart(cube);barProducts(cube);barDow();table(cube);
+}
+
+/* ---------- monthly line, one series per store ---------- */
+function lineChart(cube){
+  const box=$('#line');box.querySelector('svg')?.remove();
+  const W=box.clientWidth||700,H=W<560?260:420,m={t:12,r:96,b:26,l:52};
+  const S=storesShown();
+  const months=[...new Set(D.cube.map(r=>r.month))].sort();
+  const series=S.map(s=>({s,v:months.map(mo=>cube.filter(r=>r.store===s&&r.month===mo).reduce((a,r)=>a+r.revenue,0))}));
+  const max=niceMax(Math.max(...series.flatMap(x=>x.v))*1.05);
+  const x=i=>m.l+i*(W-m.l-m.r)/(months.length-1), y=v=>m.t+(H-m.t-m.b)*(1-v/max);
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Monthly net revenue by store'});
+  const ax=el('g',{class:'ax'},svg);
+  for(let i=0;i<=4;i++){const v=max*i/4;el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v)},ax);el('text',{x:m.l-8,y:y(v)+4,'text-anchor':'end'},ax).textContent=short(v)}
+  const every=W<560?3:1; // phones: Jan, Apr, Jul, Oct
+  months.forEach((mo,i)=>{if(i%every===0)el('text',{x:x(i),y:H-6,'text-anchor':'middle'},ax).textContent=MON[+mo.slice(5)-1]});
+  // end labels: nudge apart so they never overlap
+  const ends=series.map(se=>({s:se.s,y:y(se.v.at(-1))})).sort((a,b)=>a.y-b.y);
+  for(let i=1;i<ends.length;i++)if(ends[i].y-ends[i-1].y<16)ends[i].y=ends[i-1].y+16;
+  series.forEach(se=>{
+    const c=`var(--s-${se.s})`;
+    el('path',{d:se.v.map((v,i)=>(i?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1)).join(''),fill:'none',stroke:c,'stroke-width':2,'stroke-linejoin':'round','stroke-linecap':'round'},svg);
+    const e=ends.find(e=>e.s===se.s);
+    el('text',{x:W-m.r+10,y:e.y+4,class:'lab'},svg).textContent=se.s;
+  });
+  const cross=el('line',{y1:m.t,y2:H-m.b,stroke:cssv('--text-muted'),'stroke-dasharray':'3 3',opacity:0},svg);
+  const dots=series.map(se=>el('circle',{r:4.5,fill:`var(--s-${se.s})`,stroke:cssv('--surface-1'),'stroke-width':2,opacity:0},svg));
+  const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
+  const move=ev=>{
+    const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*W/r.width;
+    const i=Math.max(0,Math.min(months.length-1,Math.round((px-m.l)/((W-m.l-m.r)/(months.length-1)))));
+    cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('opacity',1);
+    series.forEach((se,k)=>{dots[k].setAttribute('cx',x(i));dots[k].setAttribute('cy',y(se.v[i]));dots[k].setAttribute('opacity',1)});
+    const rows=series.slice().sort((a,b)=>b.v[i]-a.v[i]).map(se=>`<div><span class="dot" style="background:var(--s-${se.s})"></span>${se.s} <b>${cad(se.v[i])}</b></div>`).join('');
+    showTip(box,`<div style="color:var(--text-secondary);margin-bottom:4px">${MON[i]} 2025</div>${rows}`,x(i)*r.width/W,Math.min(...series.map(se=>y(se.v[i])))*r.height/H);
+  };
+  hit.addEventListener('pointermove',move);hit.addEventListener('pointerleave',()=>{hideTip(box);cross.setAttribute('opacity',0);dots.forEach(d=>d.setAttribute('opacity',0))});
+  box.prepend(svg);
+  // every line is named at its end, so no separate legend
+}
+
+/* ---------- horizontal bars ---------- */
+function hbars(box,items,{fmt=short,label='Net revenue'}={}){
+  box.querySelector('svg')?.remove();
+  const W=box.clientWidth||500,row=30,m={t:4,r:64,b:4,l:Math.min(170,W*.38)},H=m.t+m.b+items.length*row;
+  const max=Math.max(...items.map(d=>d.v));
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':label});
+  items.forEach((d,i)=>{
+    const y=m.t+i*row,w=Math.max(2,(W-m.l-m.r)*d.v/max);
+    el('text',{x:m.l-10,y:y+row/2+4,'text-anchor':'end',class:'lab2'},svg).textContent=d.k;
+    el('rect',{x:m.l,y:y+6,width:w,height:row-12,rx:4,fill:'var(--bar)'},svg);
+    el('text',{x:m.l+w+8,y:y+row/2+4,class:'lab'},svg).textContent=fmt(d.v);
+    const hit=el('rect',{x:0,y,width:W,height:row,fill:'transparent'},svg);
+    hit.addEventListener('pointermove',ev=>{const r=svg.getBoundingClientRect();showTip(box,`${d.k}<br><b>${cad(d.v)}</b>${d.n?` · ${d.n}`:''}`,(m.l+w/2)*r.width/W,(y+6)*r.height/H)});
+    hit.addEventListener('pointerleave',()=>hideTip(box));
+  });
+  box.prepend(svg);
+}
+function barProducts(cube){
+  const by={};cube.forEach(r=>{(by[r.product]??={v:0,u:0,c:r.category});by[r.product].v+=r.revenue;by[r.product].u+=r.units});
+  const items=Object.entries(by).map(([k,o])=>({k,v:o.v,n:`${o.u.toLocaleString('en-CA')} units · ${o.c}`})).sort((a,b)=>b.v-a.v).slice(0,8);
+  hbars($('#prod'),items,{label:'Top products by net revenue'});
+}
+function barDow(){
+  const w=D.weekday.filter(r=>!state.store||r.store===state.store);
+  const items=DOW.map((k,i)=>({k,v:w.filter(r=>r.dow===i).reduce((a,r)=>a+r.revenue,0),n:'gross sales, all categories'}));
+  hbars($('#dow'),items,{label:'Revenue by day of week'});
+}
+
+/* ---------- cleaning panel ---------- */
+function renderCleaning(){
+  const c=D.cleaning;
+  const rows=[['Rows read from 3 files',c.rows_read],['Blank rows removed',c.blank_rows_removed],['Duplicate lines removed',c.duplicates_removed],['Product names fixed',c.product_names_fixed],['Dates put in one format',c.dates_standardized],['Prices turned from text to numbers',c.prices_converted],['Returns kept as negative sales',c.returns_found]];
+  $('#clean').innerHTML=rows.map(([l,v])=>`<div class="clean-row"><span>${l}</span><b>${v.toLocaleString('en-CA')}</b></div>`).join('')+
+    `<div class="ren">Spellings matched back to the catalog:<br>${Object.entries(c.renamed_products).map(([a,b])=>`<code>${a}</code> → ${b}`).join('<br>')}</div>`;
+}
+
+/* ---------- table view ---------- */
+function table(cube){
+  const S=storesShown(),months=[...new Set(D.cube.map(r=>r.month))].sort();
+  const val=(s,mo)=>cube.filter(r=>r.store===s&&r.month===mo).reduce((a,r)=>a+r.revenue,0);
+  let h=`<table><thead><tr><th>Month</th>${S.map(s=>`<th>${s}</th>`).join('')}${S.length>1?'<th>Total</th>':''}</tr></thead><tbody>`;
+  months.forEach(mo=>{const v=S.map(s=>val(s,mo));h+=`<tr><td>${MON[+mo.slice(5)-1]} 2025</td>${v.map(x=>`<td>${cad(x)}</td>`).join('')}${S.length>1?`<td>${cad(v.reduce((a,b)=>a+b,0))}</td>`:''}</tr>`});
+  $('#table').innerHTML=h+'</tbody></table>';
+}
+</script>
+</body>
+</html>
