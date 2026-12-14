@@ -1,0 +1,39 @@
+"""python -m excel_to_dashboard [raw_dir]
+
+Reads the store exports, writes:
+  data/clean/sales.csv          one tidy table, every line from every store
+  data/clean/cleaning_report.json   what was fixed, store by store
+  docs/data.json                summary the dashboard loads
+"""
+from __future__ import annotations
+
+import json
+import sys
+from pathlib import Path
+
+from .clean import clean
+from .summarize import summarize
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+def main(argv: list[str]) -> int:
+    raw = Path(argv[1]) if len(argv) > 1 else ROOT / "data" / "raw"
+    out = ROOT / "data" / "clean"
+    out.mkdir(parents=True, exist_ok=True)
+
+    df, report = clean(raw)
+    df.to_csv(out / "sales.csv", index=False, date_format="%Y-%m-%d")
+    rep = report.as_dict()
+    (out / "cleaning_report.json").write_text(json.dumps(rep, indent=2) + "\n")
+    (ROOT / "docs" / "data.json").write_text(json.dumps(summarize(df, rep), separators=(",", ":")))
+
+    print(f"read {rep['rows_read']:,} rows from {len(rep['by_store'])} files")
+    print(f"  removed {rep['blank_rows_removed']} blank rows and {rep['duplicates_removed']} duplicates")
+    print(f"  fixed {rep['product_names_fixed']:,} product names, {rep['dates_standardized']:,} dates")
+    print(f"wrote {len(df):,} clean rows -> data/clean/sales.csv")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv))

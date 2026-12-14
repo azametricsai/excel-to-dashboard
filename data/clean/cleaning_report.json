@@ -1,0 +1,42 @@
+{
+  "rows_read": 18526,
+  "blank_rows_removed": 19,
+  "duplicates_removed": 40,
+  "product_names_fixed": 2402,
+  "dates_standardized": 11049,
+  "prices_converted": 13525,
+  "returns_found": 531,
+  "unmatched_products": [],
+  "renamed_products": {
+    "Ceramic Pour Over": "Ceramic Pour-Over",
+    "Linen Throw": "Linen Throw Blanket",
+    "Maple Serving Brd": "Maple Serving Board",
+    "WAFFLE BATH TOWEL": "Waffle Bath Towel",
+    "soy candel cedar": "Soy Candle - Cedar",
+    "stoneware mug": "Stoneware Mug"
+  },
+  "by_store": {
+    "Mississauga": {
+      "rows_read": 7418,
+      "duplicates": 0,
+      "names_fixed": 0,
+      "returns": 212,
+      "rows_kept": 7418
+    },
+    "Oakville": {
+      "rows_read": 6147,
+      "duplicates": 40,
+      "names_fixed": 1307,
+      "returns": 186,
+      "rows_kept": 6107
+    },
+    "Brampton": {
+      "rows_read": 4961,
+      "blank_rows": 19,
+      "duplicates": 0,
+      "names_fixed": 1095,
+      "returns": 133,
+      "rows_kept": 4942
+    }
+  }
+}

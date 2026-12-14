@@ -67,8 +67,8 @@ def daily_lines(rng: random.Random, store: str, day: date):
     n_orders = max(0, int(rng.gauss(9, 3) * STORES[store] * SEASON[day.month - 1] * weekend))
     for i in range(n_orders):
         order_id = f"{store[:3].upper()}-{day:%m%d}-{i + 1:03d}"
-        for _ in range(rng.choice([1, 1, 1, 2, 2, 3])):
-            name, _cat, price = rng.choice(PRODUCTS)
+        # a till puts each product on a receipt once, with a quantity
+        for name, _cat, price in rng.sample(PRODUCTS, rng.choice([1, 1, 1, 2, 2, 3])):
             qty = rng.choice([1, 1, 1, 1, 2, 2, 3])
             # a few percent of lines are returns
             if rng.random() < 0.03:
