@@ -13,7 +13,7 @@
 | Column | Type | Example | Meaning and rules |
 |---|---|---|---|
 | `store` | text | `Oakville` | Store the sale came from. One of `Mississauga`, `Oakville`, `Brampton`. Taken from which export the row was read from, not from the file contents. |
-| `order_id` | text | `OAK-0201-004` | Receipt number as the till printed it. Prefix is the store (`MIS`, `OAK`, `BRA`), then month and day, then a running number. Unique per store, not across stores. |
+| `order_id` | text | `OAK-0201-004` | Receipt number as the till printed it. Prefix is the store (`MIS`, `OAK`, `BRA`), then month and day, then a running number. Several rows share an `order_id` when a receipt has more than one product. Because of the store prefix, the same number never appears in two stores. |
 | `date` | date (`YYYY-MM-DD`) | `2025-02-01` | Sale date. Oakville's day/month dates and Brampton's `Jan 01 2025` style are converted to ISO. |
 | `product` | text | `Soy Candle - Cedar` | Catalog name. Till spellings are matched back to the catalog (exact, then fuzzy, then known short forms); rows that match nothing are dropped and listed in `cleaning_report.json` under `unmatched_products`. |
 | `category` | text | `Candles` | From the catalog: `Candles`, `Textiles`, `Kitchen` or `Decor`. Never blank. |
@@ -38,8 +38,12 @@ Counts are in `data/clean/cleaning_report.json` and on the dashboard's "What the
 | Net revenue | sum of `revenue` |
 | Gross sales | sum of `revenue` where `quantity > 0` |
 | Refunds | minus the sum of `revenue` where `quantity < 0` |
-| Orders | count of distinct `store` + `order_id` where `quantity > 0` |
+| Orders | count of distinct `order_id` where `quantity > 0` |
 | Average order value | net revenue ÷ orders |
+
+Sample year, for checking a rebuild: net revenue $1,070,305.30, gross sales $1,090,974.99, refunds $20,669.69, 10,950 orders.
+
+Loading this table into Power BI or Excel is covered in [POWER_BI_EXCEL.md](POWER_BI_EXCEL.md).
 
 ## Sample data note
 
