@@ -51,6 +51,9 @@ Outputs:
 - `data/clean/sales.csv` – every line from every store, cleaned
 - `data/clean/cleaning_report.json` – what changed, store by store
 - `docs/data.json` – the summary the dashboard reads
+- `docs/downloads/sales_clean_sample.csv` – the same clean table, behind the dashboard's **Download clean CSV** button
+
+Every column, its type and its rules are described in the [data dictionary](docs/DATA.md).
 
 ## Project layout
 
