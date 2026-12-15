@@ -1,5 +1,7 @@
 # Excel to Dashboard
 
+[![tests](https://github.com/azametricsai/excel-to-dashboard/actions/workflows/tests.yml/badge.svg)](https://github.com/azametricsai/excel-to-dashboard/actions/workflows/tests.yml)
+
 Three stores. Three spreadsheets that don't agree on what a date looks like. One clean table and a dashboard the owner can open on a phone.
 
 **[Open the live dashboard →](https://azametricsai.github.io/excel-to-dashboard/)**
@@ -39,6 +41,8 @@ python scripts/make_sample_data.py      # optional: regenerate data/raw/
 PYTHONPATH=src python -m excel_to_dashboard
 pytest
 ```
+
+The same tests run on every push (`.github/workflows/tests.yml`), along with a check that the committed clean table and dashboard data still match what the pipeline produces.
 
 Then open `docs/index.html` through any local web server (for example `python -m http.server -d docs`).
 
