@@ -61,3 +61,16 @@ def test_report_adds_up(result):
     kept = sum(s["rows_kept"] for s in report.by_store.values())
     assert kept == len(df)
     assert report.rows_read == kept + report.blank_rows + report.duplicates
+
+
+def test_before_after_examples(result):
+    _, report = result
+    fixes = {(e["store"], e["fix"]) for e in report.examples}
+    assert len(fixes) == len(report.examples)  # one example per fix per store
+    assert {e["store"] for e in report.examples} == {"Mississauga", "Oakville", "Brampton"}
+    for e in report.examples:
+        assert e["before"]
+        if e["after"] is None:
+            assert "removed" in e["fix"]
+        else:
+            assert e["after"]["product"] in CATALOG
