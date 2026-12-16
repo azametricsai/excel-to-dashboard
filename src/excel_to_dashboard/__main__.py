@@ -27,7 +27,7 @@ def main(argv: list[str]) -> int:
     df.to_csv(out / "sales.csv", index=False, date_format="%Y-%m-%d")
     rep = report.as_dict()
     (out / "cleaning_report.json").write_text(json.dumps(rep, indent=2) + "\n")
-    (ROOT / "docs" / "data.json").write_text(json.dumps(summarize(df, rep), separators=(",", ":")))
+    (ROOT / "docs" / "data.json").write_text(json.dumps(summarize(df, rep, report.examples), separators=(",", ":")))
     downloads = ROOT / "docs" / "downloads"
     downloads.mkdir(exist_ok=True)
     df.to_csv(downloads / "sales_clean_sample.csv", index=False, date_format="%Y-%m-%d")

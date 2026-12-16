@@ -4,7 +4,7 @@ from __future__ import annotations
 import pandas as pd
 
 
-def summarize(df: pd.DataFrame, report: dict) -> dict:
+def summarize(df: pd.DataFrame, report: dict, examples: list[dict] | None = None) -> dict:
     df = df.copy()
     df["month"] = df["date"].dt.strftime("%Y-%m")
     sales = df[df["quantity"] > 0]
@@ -41,4 +41,6 @@ def summarize(df: pd.DataFrame, report: dict) -> dict:
             "lines": int(len(df)),
         },
         "cleaning": report,
+        # raw line -> clean row pairs; "after" is null when the line was dropped
+        "examples": examples or [],
     }
