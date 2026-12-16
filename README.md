@@ -27,7 +27,7 @@ Add those up by hand and the totals are wrong before anyone notices.
 1. **Reads each file the way it actually is.** One small reader per store, no manual reformatting.
 2. **Fixes the mess and counts every fix.** Dates in one format, prices as numbers, duplicates dropped, returns turned into negative sales, product spellings matched back to the catalog (exact match first, then fuzzy, then known short forms).
 3. **Writes one tidy table**: `store, order_id, date, product, category, quantity, unit_price, revenue`.
-4. **Builds a summary for the dashboard**: monthly revenue by store, top products, weekday pattern, a panel that counts what the cleaning changed, and a **Before and after** section that puts real lines from each export next to the row they became (the changed value is highlighted; dropped lines are marked), so nobody has to trust a black box.
+4. **Builds a summary for the dashboard**: monthly revenue by store, top products, weekday pattern, a panel that counts what the cleaning changed, and a **Before and after** section that puts real lines from each export next to the row they became (the changed value is highlighted; dropped lines are marked), so nobody has to trust a black box. Store, category and a from/to month range narrow the charts and totals, refunds included.
 
 For the sample data that is 18,526 rows read, 19 blank rows and 40 duplicates removed, 2,402 product names fixed and 531 returns kept, ending with 18,467 clean rows.
 
