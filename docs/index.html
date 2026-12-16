@@ -71,6 +71,19 @@ th,td{padding:7px 8px;border-bottom:1px solid var(--line);text-align:right}
 th:first-child,td:first-child{text-align:left}
 th{color:var(--text-secondary);font-weight:600}
 footer{margin-top:28px;color:var(--text-muted);font-size:13px;display:flex;justify-content:space-between;flex-wrap:wrap;gap:8px}
+.ba{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr))}
+.ex{border:1px solid var(--line);border-radius:10px;padding:12px 14px;min-width:0;background:var(--surface-2)}
+.ex-h{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;font-size:13px;margin-bottom:8px}
+.ex-h b{font-weight:600}
+.ex-h span{color:var(--text-secondary)}
+.ex-k{font-size:11px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--text-muted);margin:8px 0 2px}
+.ex .sc{overflow-x:auto}
+.ex table{font-size:12px;white-space:nowrap}
+.ex th,.ex td{text-align:left;padding:4px 10px 4px 0;border-bottom:0}
+.ex th{font-weight:500;color:var(--text-muted)}
+.ex td{font-family:ui-monospace,Menlo,Consolas,monospace}
+.ex td.blank{color:var(--text-muted)}
+.gone{display:inline-block;font-size:12px;color:var(--crit);border:1px solid currentColor;border-radius:999px;padding:2px 9px;margin-top:2px}
 .sr{position:absolute;left:-9999px}
 </style>
 </head>
@@ -105,6 +118,8 @@ footer{margin-top:28px;color:var(--text-muted);font-size:13px;display:flex;justi
 
   <div class="card c7"><h2>Top products</h2><p class="h2s">Net revenue for the current filter</p><div class="ch" id="prod"></div></div>
   <div class="card c5"><h2>Revenue by day of week</h2><p class="h2s">Weekends carry the stores</p><div class="ch" id="dow"></div></div>
+
+  <div class="card c12"><h2>Before and after</h2><p class="h2s">Lines exactly as each store exported them, next to the row they became in the clean table</p><div class="ba" id="ba"></div></div>
 
   <div class="card c12" id="tablecard" hidden><h2>Monthly net revenue table</h2><p class="h2s">Same numbers as the chart above</p><div id="table" style="overflow-x:auto"></div></div>
 </div>
@@ -165,7 +180,7 @@ function render(){
   const ref=state.store||state.cat?null:D.totals.refunds;
   $('#k-ref').textContent=ref==null?'–':short(ref);
   $('#k-ref-n').textContent=ref==null?'shown for all stores, all categories':(ref/D.totals.gross_sales*100).toFixed(1)+'% of gross sales';
-  lineChart(cube);barProducts(cube);barDow();table(cube);
+  lineChart(cube);barProducts(cube);barDow();table(cube);beforeAfter();
 }
 
 /* ---------- monthly line, one series per store ---------- */
@@ -242,6 +257,21 @@ function renderCleaning(){
   $('#clean').innerHTML=rows.map(([l,v])=>`<div class="clean-row"><span>${l}</span><b>${v.toLocaleString('en-CA')}</b></div>`).join('')+
     `<div class="ren">Spellings matched back to the catalog:<br>${Object.entries(c.renamed_products).map(([a,b])=>`<code>${a}</code> → ${b}`).join('<br>')}</div>`;
   $('#dl-n').textContent=`${D.totals.lines.toLocaleString('en-CA')} rows, 8 columns`;
+}
+
+/* ---------- before / after lines ---------- */
+const esc=v=>String(v).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]);
+function mini(obj){
+  const k=Object.keys(obj);
+  return `<div class="sc"><table><thead><tr>${k.map(c=>`<th scope="col">${esc(c)}</th>`).join('')}</tr></thead><tbody><tr>${k.map(c=>obj[c]===''?'<td class="blank">(empty)</td>':`<td>${esc(obj[c])}</td>`).join('')}</tr></tbody></table></div>`;
+}
+function beforeAfter(){
+  const ex=(D.examples||[]).filter(e=>!state.store||e.store===state.store);
+  $('#ba').innerHTML=ex.map(e=>`<div class="ex">
+    <div class="ex-h"><b>${esc(e.fix)}</b><span><span class="dot" style="background:var(--s-${e.store})"></span>${e.store}</span></div>
+    <p class="ex-k">Raw</p>${mini(e.before)}
+    <p class="ex-k">Clean</p>${e.after?mini(e.after):'<span class="gone">Not in the clean table</span>'}
+  </div>`).join('');
 }
 
 /* ---------- table view ---------- */
