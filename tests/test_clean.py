@@ -74,3 +74,15 @@ def test_before_after_examples(result):
             assert "removed" in e["fix"]
         else:
             assert e["after"]["product"] in CATALOG
+
+
+def test_summary_splits_add_back_to_totals(result):
+    from excel_to_dashboard.summarize import summarize
+
+    df, report = result
+    s = summarize(df, report.as_dict(), report.examples)
+    months = {r["month"] for r in s["cube"]}
+    assert {r["month"] for r in s["weekday"]} <= months
+    assert sum(r["revenue"] for r in s["weekday"]) == pytest.approx(s["totals"]["gross_sales"], abs=1)
+    assert sum(r["gross"] for r in s["refunds"]) == pytest.approx(s["totals"]["gross_sales"], abs=1)
+    assert sum(r["refunds"] for r in s["refunds"]) == pytest.approx(s["totals"]["refunds"], abs=1)

@@ -20,10 +20,20 @@ def summarize(df: pd.DataFrame, report: dict, examples: list[dict] | None = None
         sales.groupby(["store", "month"], as_index=False)
         .agg(orders=("order_id", "nunique"))
     )
+    # month is kept on the weekday and refund rows so the page can narrow
+    # every panel to a month range, not just the trend line
     weekday = (
         sales.assign(dow=sales["date"].dt.dayofweek)
-        .groupby(["store", "dow"], as_index=False)
+        .groupby(["store", "month", "dow"], as_index=False)
         .agg(revenue=("revenue", "sum"))
+    )
+    refunds = (
+        df.assign(
+            gross=df["revenue"].where(df["quantity"] > 0, 0.0),
+            refunds=-df["revenue"].where(df["quantity"] < 0, 0.0),
+        )
+        .groupby(["store", "month", "category"], as_index=False)
+        .agg(gross=("gross", "sum"), refunds=("refunds", "sum"))
     )
 
     return {
@@ -34,6 +44,7 @@ def summarize(df: pd.DataFrame, report: dict, examples: list[dict] | None = None
         "cube": cube.round({"revenue": 2}).to_dict(orient="records"),
         "orders": orders.to_dict(orient="records"),
         "weekday": weekday.round({"revenue": 2}).to_dict(orient="records"),
+        "refunds": refunds.round({"gross": 2, "refunds": 2}).to_dict(orient="records"),
         "totals": {
             "revenue": round(float(df["revenue"].sum()), 2),
             "gross_sales": round(float(sales["revenue"].sum()), 2),
