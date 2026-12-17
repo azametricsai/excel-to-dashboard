@@ -90,6 +90,7 @@ footer{margin-top:28px;color:var(--text-muted);font-size:13px;display:flex;justi
 .ex td{font-family:ui-monospace,Menlo,Consolas,monospace}
 .ex td.blank{color:var(--text-muted)}
 .ex td.hit{color:var(--accent);font-weight:600}
+.ch svg:focus-visible{outline:2px solid var(--accent);outline-offset:4px;border-radius:6px}
 .ex .sc:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 .gone{display:inline-block;font-size:12px;color:var(--crit);border:1px solid currentColor;border-radius:999px;padding:2px 9px;margin-top:2px}
 .sr{position:absolute;left:-9999px}
@@ -130,7 +131,7 @@ main:focus{outline:none}
   <div class="card c3"><p class="k-l">Average order</p><div class="k-v" id="k-aov">–</div><div class="k-n">net revenue ÷ orders</div></div>
   <div class="card c3"><p class="k-l">Refunds</p><div class="k-v" id="k-ref">–</div><div class="k-n" id="k-ref-n"></div></div>
 
-  <div class="card c8"><h2>Monthly net revenue</h2><p class="h2s">By store, CAD. Hover for exact values.</p>
+  <div class="card c8"><h2>Monthly net revenue</h2><p class="h2s">By store, CAD. Hover or tap for exact values, or tab in and use the arrow keys.</p>
     <div class="ch" id="line"></div></div>
   <div class="card c4"><h2>What the cleaning fixed</h2><p class="h2s">Raw files → one tidy table</p>
     <div class="flow"><span>3 files</span>→<span>Python clean</span>→<span>1 table</span></div>
@@ -235,7 +236,7 @@ function lineChart(cube){
   const max=niceMax(Math.max(1,...series.flatMap(x=>x.v))*1.05);
   const step=months.length>1?(W-m.l-m.r)/(months.length-1):0;
   const x=i=>months.length>1?m.l+i*step:(m.l+W-m.r)/2, y=v=>m.t+(H-m.t-m.b)*(1-v/max);
-  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':'Monthly net revenue by store'});
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img',tabindex:0,'aria-label':'Monthly net revenue by store. Use the left and right arrow keys to step through the months.'});
   const ax=el('g',{class:'ax'},svg);
   for(let i=0;i<=4;i++){const v=max*i/4;el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v)},ax);el('text',{x:m.l-8,y:y(v)+4,'text-anchor':'end'},ax).textContent=short(v)}
   const every=W<560&&months.length>6?3:1; // phones, long ranges: every third month
@@ -253,15 +254,24 @@ function lineChart(cube){
   const cross=el('line',{y1:m.t,y2:H-m.b,stroke:cssv('--text-muted'),'stroke-dasharray':'3 3',opacity:0},svg);
   const dots=series.map(se=>el('circle',{r:4.5,fill:`var(--s-${se.s})`,stroke:cssv('--surface-1'),'stroke-width':2,opacity:0},svg));
   const hit=el('rect',{x:m.l,y:m.t,width:W-m.l-m.r,height:H-m.t-m.b,fill:'transparent'},svg);
-  const move=ev=>{
-    const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*W/r.width;
-    const i=step?Math.max(0,Math.min(months.length-1,Math.round((px-m.l)/step))):0;
+  let cur=-1;
+  const show=i=>{
+    cur=i;const r=svg.getBoundingClientRect();
     cross.setAttribute('x1',x(i));cross.setAttribute('x2',x(i));cross.setAttribute('opacity',1);
     series.forEach((se,k)=>{dots[k].setAttribute('cx',x(i));dots[k].setAttribute('cy',y(se.v[i]));dots[k].setAttribute('opacity',1)});
     const rows=series.slice().sort((a,b)=>b.v[i]-a.v[i]).map(se=>`<div><span class="dot" style="background:var(--s-${se.s})"></span>${se.s} <b>${cad(se.v[i])}</b></div>`).join('');
     showTip(box,`<div style="color:var(--text-secondary);margin-bottom:4px">${MON[+months[i].slice(5)-1]} 2025</div>${rows}`,x(i)*r.width/W,Math.min(...series.map(se=>y(se.v[i])))*r.height/H);
+    $('#status').textContent=`${MON[+months[i].slice(5)-1]}: `+series.map(se=>`${se.s} ${cad(se.v[i])}`).join(', ');
   };
-  hit.addEventListener('pointermove',move);hit.addEventListener('pointerleave',()=>{hideTip(box);cross.setAttribute('opacity',0);dots.forEach(d=>d.setAttribute('opacity',0))});
+  const hide=()=>{cur=-1;hideTip(box);cross.setAttribute('opacity',0);dots.forEach(d=>d.setAttribute('opacity',0))};
+  hit.addEventListener('pointermove',ev=>{const r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)*W/r.width;
+    const i=step?Math.max(0,Math.min(months.length-1,Math.round((px-m.l)/step))):0;if(i!==cur)show(i)});
+  hit.addEventListener('pointerleave',hide);
+  // keyboard: arrows step a month, Home/End jump, Escape clears
+  svg.addEventListener('keydown',ev=>{const n=months.length-1;
+    const i={ArrowRight:Math.min(n,cur+1),ArrowLeft:Math.max(0,cur<0?n:cur-1),Home:0,End:n}[ev.key];
+    if(i!==undefined){ev.preventDefault();show(i)}else if(ev.key==='Escape')hide()});
+  svg.addEventListener('blur',hide);
   box.prepend(svg);
   // every line is named at its end, so no separate legend
 }
