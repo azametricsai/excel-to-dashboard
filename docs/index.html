@@ -240,7 +240,7 @@ function lineChart(cube){
   const max=niceMax(Math.max(1,...series.flatMap(x=>x.v))*1.05);
   const step=months.length>1?(W-m.l-m.r)/(months.length-1):0;
   const x=i=>months.length>1?m.l+i*step:(m.l+W-m.r)/2, y=v=>m.t+(H-m.t-m.b)*(1-v/max);
-  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img',tabindex:0,'aria-label':'Monthly net revenue by store. Use the left and right arrow keys to step through the months.'});
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img',tabindex:0,'aria-label':'Monthly net revenue by store. '+series.map(se=>{const k=se.v.indexOf(Math.max(...se.v));return `${se.s} ${short(se.v.reduce((a,b)=>a+b,0))} in total, highest in ${MON[+months[k].slice(5)-1]}`}).join('; ')+'. Use the left and right arrow keys to step through the months.'});
   const ax=el('g',{class:'ax'},svg);
   for(let i=0;i<=4;i++){const v=max*i/4;el('line',{x1:m.l,x2:W-m.r,y1:y(v),y2:y(v)},ax);el('text',{x:m.l-8,y:y(v)+4,'text-anchor':'end'},ax).textContent=short(v)}
   const every=W<560&&months.length>6?3:1; // phones, long ranges: every third month
@@ -285,7 +285,8 @@ function hbars(box,items,{fmt=short,label='Net revenue'}={}){
   box.querySelector('svg')?.remove();
   const W=box.clientWidth||500,row=30,m={t:4,r:64,b:4,l:Math.min(170,W*.38)},H=m.t+m.b+items.length*row;
   const max=Math.max(...items.map(d=>d.v));
-  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':label});
+  // the label carries the numbers too, so a screen reader gets the chart in one go
+  const svg=el('svg',{viewBox:`0 0 ${W} ${H}`,role:'img','aria-label':`${label}: `+items.map(d=>`${d.k} ${fmt(d.v)}`).join(', ')});
   items.forEach((d,i)=>{
     const y=m.t+i*row,w=Math.max(2,(W-m.l-m.r)*d.v/max);
     el('text',{x:m.l-10,y:y+row/2+4,'text-anchor':'end',class:'lab2'},svg).textContent=d.k;

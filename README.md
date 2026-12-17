@@ -29,6 +29,8 @@ Add those up by hand and the totals are wrong before anyone notices.
 3. **Writes one tidy table**: `store, order_id, date, product, category, quantity, unit_price, revenue`.
 4. **Builds a summary for the dashboard**: monthly revenue by store, top products, weekday pattern, a panel that counts what the cleaning changed, and a **Before and after** section that puts real lines from each export next to the row they became (the changed value is highlighted; dropped lines are marked), so nobody has to trust a black box. Store, category and a from/to month range narrow the charts and totals, refunds included.
 
+The page works without a mouse: a skip link, arrow keys on the revenue chart, charts that read out their numbers to screen readers, and a short spoken line when a filter changes the totals. It follows the device's light or dark setting, and the controls are sized for thumbs on a phone.
+
 For the sample data that is 18,526 rows read, 19 blank rows and 40 duplicates removed, 2,402 product names fixed and 531 returns kept, ending with 18,467 clean rows.
 
 ## Run it
