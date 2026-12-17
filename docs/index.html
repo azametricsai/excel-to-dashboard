@@ -5,6 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Sales dashboard · Maple &amp; Pine Home Goods (sample data)</title>
 <meta name="description" content="Three messy store spreadsheets, cleaned into one dataset and one sales dashboard. Sample data.">
+<script>
+// pick the saved theme, else follow the device, before anything paints
+(function(){let t;try{t=localStorage.getItem('theme')}catch(e){}
+if(t!=='light'&&t!=='dark')t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+document.documentElement.dataset.theme=t})();
+</script>
 <style>
 :root{
   color-scheme:dark;
@@ -109,7 +115,7 @@ footer{margin-top:28px;color:var(--text-muted);font-size:13px;display:flex;justi
       <button id="m-all" hidden>Full year</button>
     </div>
     <button id="tbl" aria-pressed="false">Table</button>
-    <button id="theme" aria-label="Switch light or dark">Light</button>
+    <button id="theme">Light</button>
   </div>
 </header>
 
@@ -177,7 +183,10 @@ function init(){
   $('#m-all').onclick=()=>{state.from=0;state.to=M.length-1;syncRange();mf.focus()};
   mf.value=state.from;mt.value=state.to;
   $('#tbl').onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);$('#tablecard').hidden=!on};
-  const th=$('#theme');th.onclick=()=>{const l=document.documentElement.dataset.theme!=='light';document.documentElement.dataset.theme=l?'light':'dark';th.textContent=l?'Dark':'Light';render()};
+  const th=$('#theme');
+  const showTheme=()=>{const l=document.documentElement.dataset.theme==='light';th.textContent=l?'Dark':'Light';th.setAttribute('aria-label',l?'Switch to dark theme':'Switch to light theme')};
+  th.onclick=()=>{const t=document.documentElement.dataset.theme==='light'?'dark':'light';document.documentElement.dataset.theme=t;try{localStorage.setItem('theme',t)}catch(e){}showTheme();render()};
+  showTheme();
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(render,120)});
   renderCleaning();
 }
