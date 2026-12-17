@@ -100,6 +100,10 @@ main:focus{outline:none}
 .range{display:flex;align-items:center;gap:6px;color:var(--text-secondary);font-size:13px}
 .range select{padding:7px 10px}
 .range button{padding:7px 12px;font-size:13px}
+/* touch screens and phones: controls at least 44px tall */
+@media(pointer:coarse),(max-width:560px){button,select,.dl a.btn{min-height:44px}.range select{min-width:72px}}
+@media(max-width:560px){h1 .tag{margin-left:0}.tools{gap:8px 6px}.chips{width:100%}.range{flex:1 1 auto}}
+@media(prefers-reduced-motion:reduce){.tip{transition:none}}
 </style>
 </head>
 <body>
