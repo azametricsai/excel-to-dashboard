@@ -31,7 +31,29 @@ Add those up by hand and the totals are wrong before anyone notices.
 
 The page works without a mouse: a skip link, arrow keys on the revenue chart, charts that read out their numbers to screen readers, and a short spoken line when a filter changes the totals. It follows the device's light or dark setting, and the controls are sized for thumbs on a phone.
 
-For the sample data that is 18,526 rows read, 19 blank rows and 40 duplicates removed, 2,402 product names fixed and 531 returns kept, ending with 18,467 clean rows.
+## Results on the sample data
+
+From the cleaning:
+
+| Store | Rows read | Removed | Names fixed | Returns kept | Clean rows |
+|---|---:|---:|---:|---:|---:|
+| Mississauga | 7,418 | 0 | 0 | 212 | 7,418 |
+| Oakville | 6,147 | 40 duplicates | 1,307 | 186 | 6,107 |
+| Brampton | 4,961 | 19 blank rows | 1,095 | 133 | 4,942 |
+| **All** | **18,526** | **59** | **2,402** | **531** | **18,467** |
+
+Every product name ends up matched to the catalog (none left over), 11,049 dates are put in one format and 13,525 prices are turned from text into numbers.
+
+What the clean table then shows for 2025 (made-up numbers, but the kind of answer the owner was after):
+
+- **$1.07M net revenue** after $20.7K of refunds (1.9% of gross sales). Mississauga brings in 41%, Oakville 33%, Brampton 27%.
+- **The year is back-loaded.** November and December together are 27% of the year; December alone ($165K) is more than double January ($69K). Stock and staff plans should follow that, not an even monthly split.
+- **Weekends carry the stores.** Saturday ($189K) and Sunday ($195K) each take over 30% more than the best weekday (Monday, $143K).
+- **Kitchen is the biggest category** ($391K), ahead of Textiles ($335K); the Linen Throw Blanket is the top single product ($179K).
+
+Before this, Oakville's 40 lines written twice would have been counted twice, Brampton's returns would have shown up as sales, and 2,402 misspelt names would have split one product into several rows in any pivot table.
+
+The dashboard answers the follow-up questions on its own: pick a store, a category or a few months and every total, chart and the refund figure follow. 14 tests check the cleaning, the duplicate and return handling, that the splits add back up to the totals, and the before/after examples.
 
 ## Run it
 
