@@ -53,7 +53,7 @@ What the clean table then shows for 2025 (made-up numbers, but the kind of answe
 
 Before this, Oakville's 40 lines written twice would have been counted twice, Brampton's returns would have shown up as sales, and 2,402 misspelt names would have split one product into several rows in any pivot table.
 
-The dashboard answers the follow-up questions on its own: pick a store, a category or a few months and every total, chart and the refund figure follow. 14 tests check the cleaning, the duplicate and return handling, that the splits add back up to the totals, and the before/after examples.
+The dashboard answers the follow-up questions on its own: pick a store, a category or a few months and every total, chart and the refund figure follow. 15 tests check the cleaning, the duplicate and return handling, that the splits add back up to the totals, and the before/after examples.
 
 ## Run it
 

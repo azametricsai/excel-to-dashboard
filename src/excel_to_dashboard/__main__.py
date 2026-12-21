@@ -12,7 +12,7 @@ import json
 import sys
 from pathlib import Path
 
-from .clean import clean
+from .clean import READERS, clean
 from .summarize import summarize
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -20,6 +20,11 @@ ROOT = Path(__file__).resolve().parents[2]
 
 def main(argv: list[str]) -> int:
     raw = Path(argv[1]) if len(argv) > 1 else ROOT / "data" / "raw"
+    missing = [name for name in READERS if not (raw / name).is_file()]
+    if missing:
+        print(f"can't find {', '.join(missing)} in {raw}", file=sys.stderr)
+        print("each store's export is expected under that name, see READERS in clean.py", file=sys.stderr)
+        return 1
     out = ROOT / "data" / "clean"
     out.mkdir(parents=True, exist_ok=True)
 
